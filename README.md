@@ -4,7 +4,7 @@ An intelligent AI-powered agent for messaging platforms including WhatsApp, Gmai
 
 ## Features
 
-- 🤖 **AI-Powered Responses**: Uses LLM (OpenAI/Anthropic) for intelligent message handling
+- 🤖 **AI-Powered Responses**: Uses LLM (OpenAI/Anthropic/Google Gemini) for intelligent message handling
 - 💬 **Multi-Platform Support**: WhatsApp, Gmail, Discord, Telegram, and more
 - 🔄 **Async Processing**: Non-blocking message processing
 - 🧠 **Context Management**: Maintains conversation history and context
@@ -30,7 +30,8 @@ ai-messaging-agent/
 │   ├── llm/
 │   │   ├── __init__.py
 │   │   ├── openai_client.py
-│   │   └── anthropic_client.py
+│   │   ├── anthropic_client.py
+│   │   └── gemini_client.py
 │   ├── database/
 │   │   ├── __init__.py
 │   │   └── storage.py
@@ -78,8 +79,10 @@ Set up your `.env` file with:
 
 ```
 # LLM Configuration
+LLM_PROVIDER=openai  # or 'gemini', 'anthropic'
 OPENAI_API_KEY=your_openai_api_key
 ANTHROPIC_API_KEY=your_anthropic_api_key
+GEMINI_API_KEY=your_gemini_api_key
 LLM_MODEL=gpt-4
 
 # Platform Credentials
@@ -124,6 +127,26 @@ agent = MessagingAgent(platforms=['discord'])
 agent.start()
 ```
 
+### Using Gemini API
+
+```python
+from src.llm.gemini_client import GeminiClient
+
+# Initialize Gemini client
+client = GeminiClient(model="gemini-pro")
+
+# Generate response
+response = await client.generate_response(
+    prompt="Hello, how are you?",
+    temperature=0.7,
+    max_tokens=1000
+)
+
+# Stream response
+async for chunk in client.generate_streaming_response(prompt="Tell me a story"):
+    print(chunk, end="", flush=True)
+```
+
 ## Architecture
 
 ### Agent Layer
@@ -136,7 +159,7 @@ agent.start()
 - Unified message format across platforms
 
 ### LLM Layer
-- Support for multiple LLM providers
+- Support for multiple LLM providers (OpenAI, Anthropic, Google Gemini)
 - Prompt engineering and response formatting
 - Context management and memory
 
@@ -154,6 +177,12 @@ agent.start()
 - 🔄 **Slack**: Planned
 - 🔄 **Teams**: Planned
 
+## Supported LLM Providers
+
+- ✅ **OpenAI**: GPT-4, GPT-3.5-turbo
+- ✅ **Anthropic**: Claude models
+- ✅ **Google Gemini**: Gemini Pro
+
 ## API Reference
 
 ### MessagingAgent
@@ -169,6 +198,24 @@ agent = MessagingAgent(
 agent.start()
 agent.process_message(platform, user_id, message)
 agent.stop()
+```
+
+### GeminiClient
+
+```python
+from src.llm.gemini_client import GeminiClient
+
+# Initialize
+client = GeminiClient(api_key="your-key", model="gemini-pro")
+
+# Generate response
+response = await client.generate_response(prompt="Your question")
+
+# Count tokens
+tokens = client.count_tokens("Your text")
+
+# List available models
+models = client.list_models()
 ```
 
 ## Development
